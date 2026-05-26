@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>클로드 코드 완전 정복 — 정백</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=DotGothic16&display=swap" rel="stylesheet">
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<style>
+  :root{
+    --bg-dark:#1a1d23;
+    --bg-darker:#14171c;
+    --bg-card:#242830;
+    --bg-card-2:#2c313a;
+    --line:#363b44;
+    --orange:#ee6e3d;
+    --orange-bright:#ff7d4a;
+    --orange-soft:#f5895d;
+    --orange-glow:rgba(238,110,61,.35);
+    --orange-dark:#c8552a;
+    --orange-bg:#3a261e;
+    --text:#ffffff;
+    --text-muted:#9aa3af;
+    --text-dim:#6b7280;
+    --pixel-gray:#4a4f57;
+    --pixel-darkgray:#2f343c;
+    --shadow-card: 0 10px 24px rgba(0,0,0,.35), 0 2px 6px rgba(0,0,0,.25);
+    --shadow-lift: 0 24px 48px rgba(0,0,0,.45);
+    --radius:14px;
+    --radius-sm:8px;
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:var(--bg-dark);
+    color:var(--text);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none}
+  img{max-width:100%;display:block}
+
+  .container{
+    max-width:1100px;
+    margin:0 auto;
+    padding:0 24px;
+  }
+
+  /* ============== NAV ============== */
+  nav.top{
+    position:sticky; top:0; z-index:50;
+    background:#ffffff;
+    border-bottom:1px solid #e5e7eb;
+  }
+  nav.top .inner{
+    max-width:1240px; margin:0 auto;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 32px;
+  }
+  .logo{
+    display:flex; align-items:center; gap:10px;
+    color:#111;
+    font-weight:800; font-size:22px; letter-spacing:-.02em;
+  }
+  .logo .dot{
+    width:10px; height:10px; background:var(--orange);
+    box-shadow: 10px 0 0 var(--orange), 0 10px 0 var(--orange), 10px 10px 0 #111;
+    margin-right:8px;
+  }
+  .logo b{color:#111}
+  .logo span{color:#1e6cff; font-weight:500}
+  .nav-links{
+    display:flex; gap:30px; color:#111; font-weight:500; font-size:15px;
+  }
+  .nav-links a{ position:relative; padding:6px 0; }
+  .nav-links a:hover{ color:var(--orange) }
+  .nav-cta{
+    background:#1e6cff; color:#fff;
+    padding:11px 20px; border-radius:6px; font-weight:700; font-size:14px;
+    transition:transform .15s ease, background .15s ease;
+  }
+  .nav-cta:hover{ background:#1858d6; transform:translateY(-1px) }
+  @media (max-width:880px){
+    .nav-links{display:none}
+  }
+
+  /* ============== HERO ============== */
+  .hero{
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 35%, rgba(238,110,61,.10), transparent 70%),
+      var(--bg-darker);
+    position:relative;
+    overflow:hidden;
+    padding:90px 20px 120px;
+    border-bottom:1px dashed #3a3f48;
+  }
+
+  .hero-eyebrow{
+    text-align:center;
+    color:#cdd3dc;
+    font-size:18px;
+    font-weight:500;
+    letter-spacing:-.01em;
+    margin-bottom:34px;
+  }
+
+  /* Pixel title made with text + layered shadows */
+  .pixel-title{
+    font-family:'Press Start 2P', monospace;
+    font-size: clamp(40px, 8.5vw, 110px);
+    line-height:1;
+    text-align:center;
+    color:var(--orange);
+    letter-spacing:.02em;
+    position:relative;
+    text-shadow:
+      2px 0 0 var(--orange-dark),
+      4px 0 0 var(--orange-dark),
+      6px 0 0 var(--orange-dark),
+      8px 0 0 var(--orange-dark),
+      10px 0 0 var(--orange-dark),
+      12px 4px 0 rgba(0,0,0,.6),
+      14px 6px 0 rgba(0,0,0,.5),
+      0 0 40px rgba(238,110,61,.45);
+    transform: perspective(600px) rotateX(8deg);
+    margin: 12px auto 0;
+    user-select:none;
+  }
+  .pixel-title .crack{
+    display:inline-block;
+    position:relative;
+  }
+  /* Reflection / floor */
+  .pixel-reflection{
+    font-family:'Press Start 2P', monospace;
+    font-size: clamp(40px, 8.5vw, 110px);
+    line-height:1;
+    text-align:center;
+    color:rgba(238,110,61,.18);
+    letter-spacing:.02em;
+    transform: perspective(600px) rotateX(8deg) scaleY(-1);
+    margin-top:-8px;
+    filter: blur(1px);
+    mask-image: linear-gradient(to bottom, rgba(0,0,0,.4), transparent 65%);
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,.4), transparent 65%);
+    user-select:none;
+  }
+
+  /* Decorative asterisks */
+  .ast{
+    position:absolute;
+    color:#cfd5de;
+    font-family:'Press Start 2P', monospace;
+    font-size:18px;
+    opacity:.9;
+    pointer-events:none;
+  }
+  .ast.a1{ top:14%; left:18%; }
+  .ast.a2{ top:24%; left:46%; font-size:14px;}
+  .ast.a3{ top:8%; right:18%;}
+  .ast.a4{ bottom:22%; left:10%; font-size:22px;}
+  .ast.a5{ bottom:14%; right:12%; font-size:14px;}
+  .ast.a6{ top:38%; right:8%; font-size:12px; opacity:.6}
+
+  /* Pixel clouds (simple CSS shapes) */
+  .cloud{
+    position:absolute;
+    width:140px; height:34px;
+    background:
+      linear-gradient(#3a3f48,#3a3f48) 0 12px/12px 22px no-repeat,
+      linear-gradient(#3a3f48,#3a3f48) 12px 4px/24px 30px no-repeat,
+      linear-gradient(#3a3f48,#3a3f48) 36px 0/60px 34px no-repeat,
+      linear-gradient(#3a3f48,#3a3f48) 96px 8px/30px 26px no-repeat,
+      linear-gradient(#3a3f48,#3a3f48) 126px 14px/14px 20px no-repeat;
+    opacity:.7;
+  }
+  .cloud.c1{ top:18%; left:6%; transform:scale(.9); animation: drift 14s ease-in-out infinite }
+  .cloud.c2{ bottom:18%; right:6%; transform:scale(.8); animation: drift 18s ease-in-out infinite reverse }
+  @keyframes drift {
+    0%,100%{ transform:translateX(0) scale(.9) }
+    50%{ transform:translateX(20px) scale(.9) }
+  }
+
+  /* Pixel moon */
+  .moon{
+    position:absolute;
+    top:14%;
+    right:8%;
+    width:78px; height:78px;
+    background:
+      conic-gradient(from 0deg, #dfe3ea 0deg, #dfe3ea 360deg);
+    clip-path: polygon(
+      40% 0, 60% 0, 60% 10%, 80% 10%, 80% 20%, 90% 20%, 90% 60%, 80% 60%,
+      80% 80%, 70% 80%, 70% 90%, 50% 90%, 50% 100%, 30% 100%, 30% 90%,
+      20% 90%, 20% 80%, 10% 80%, 10% 60%, 0 60%, 0 30%, 10% 30%, 10% 10%, 30% 10%, 30% 0
+    );
+    opacity:.6;
+  }
+
+  /* Pixel mascot — a tiny pixel-art crab/robot */
+  .mascot{
+    position:absolute;
+    bottom:60px;
+    left:9%;
+    width:90px; height:60px;
+    image-rendering:pixelated;
+    --p: 6px;
+    background:
+      /* head */
+      linear-gradient(var(--orange),var(--orange)) calc(var(--p)*2) 0 / calc(var(--p)*11) calc(var(--p)*4) no-repeat,
+      /* eye dark left */
+      linear-gradient(#1a1d23,#1a1d23) calc(var(--p)*4) calc(var(--p)*1.5) / calc(var(--p)*1.2) calc(var(--p)*1.2) no-repeat,
+      linear-gradient(#1a1d23,#1a1d23) calc(var(--p)*9) calc(var(--p)*1.5) / calc(var(--p)*1.2) calc(var(--p)*1.2) no-repeat,
+      /* body */
+      linear-gradient(var(--orange-dark),var(--orange-dark)) calc(var(--p)*1) calc(var(--p)*4) / calc(var(--p)*13) calc(var(--p)*4) no-repeat,
+      /* feet */
+      linear-gradient(var(--orange),var(--orange)) calc(var(--p)*1) calc(var(--p)*8) / calc(var(--p)*3) calc(var(--p)*1.5) no-repeat,
+      linear-gradient(var(--orange),var(--orange)) calc(var(--p)*11) calc(var(--p)*8) / calc(var(--p)*3) calc(var(--p)*1.5) no-repeat
+    ;
+    animation: hop 1.4s ease-in-out infinite;
+  }
+  @keyframes hop{
+    0%,100%{ transform: translateY(0) }
+    50%{ transform: translateY(-6px) }
+  }
+
+  /* Pixel ground silhouette */
+  .pixel-ground{
+    position:absolute;
+    left:0; right:0; bottom:30px;
+    height:24px;
+    background:
+      linear-gradient(#2a2f37,#2a2f37) 0 0/14px 18px repeat-x;
+    mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+    opacity:.35;
+  }
+
+  .pixel-dashed{
+    position:absolute;
+    left:0; right:0; bottom:18px;
+    height:2px;
+    background-image: linear-gradient(to right, #6b7280 50%, transparent 0);
+    background-size: 12px 2px;
+    background-repeat: repeat-x;
+  }
+
+  .hero-tags{
+    display:flex; flex-wrap:wrap; gap:10px; justify-content:center;
+    margin-top:60px;
+  }
+  .tag{
+    background:#fff; color:#111; font-size:13px; font-weight:700;
+    padding:8px 14px; border-radius:24px;
+    border:1px solid #e5e7eb;
+  }
+  .tag.dark{ background:transparent; color:#cdd3dc; border:1px solid #4a4f57}
+  .tag.dark:hover{ border-color:var(--orange); color:var(--orange) }
+
+  .hero-title{
+    text-align:center; margin-top:38px; margin-bottom:12px;
+    font-size:clamp(24px, 3.4vw, 36px);
+    font-weight:800; letter-spacing:-.025em;
+  }
+  .hero-sub{
+    text-align:center; color:#cdd3dc; max-width:760px; margin:0 auto;
+    font-size:16px;
+  }
+
+  /* Promo countdown bar */
+  .promo{
+    margin: 60px auto 0;
+    max-width:980px;
+    display:grid;
+    grid-template-columns: 1fr auto;
+    background: linear-gradient(180deg,#22262e,#1c2027);
+    border:1px solid #363b44;
+    border-radius: 10px;
+    overflow:hidden;
+  }
+  .promo-left{
+    padding:18px 24px;
+    display:flex; flex-direction:column; gap:4px;
+  }
+  .promo-left small{
+    color:#cdd3dc; font-size:13px;
+  }
+  .promo-left strong{
+    color:#fff; font-weight:800; font-size:18px; letter-spacing:-.01em;
+  }
+  .promo-right{
+    background: linear-gradient(135deg, var(--orange), var(--orange-soft));
+    display:flex; align-items:center; gap:8px;
+    padding: 0 28px;
+    color:#fff; font-weight:800;
+  }
+  .pill{
+    background:#fff; color:var(--orange-dark);
+    width:46px; height:46px; border-radius:50%;
+    display:grid; place-items:center;
+    font-size:18px; font-family:'Press Start 2P', monospace;
+    box-shadow: inset 0 -3px 0 rgba(0,0,0,.08);
+  }
+  .pill + .unit{ margin-right:6px; font-size:14px}
+  @media (max-width:700px){
+    .promo{ grid-template-columns:1fr }
+    .promo-right{ padding:14px 24px; justify-content:center }
+  }
+
+  /* ============== SECTION ============== */
+  section.block{ padding: 110px 20px; position:relative; }
+  section.block.alt{ background: var(--bg-darker) }
+  .section-eyebrow{
+    text-align:center;
+    color:var(--orange);
+    font-family:'Press Start 2P', monospace;
+    font-size:12px;
+    letter-spacing:.18em;
+    margin-bottom:18px;
+  }
+  .section-title{
+    text-align:center;
+    font-size:clamp(26px, 3vw, 36px);
+    font-weight:800; letter-spacing:-.025em;
+    margin: 0 0 14px;
+  }
+  .section-title em{ color:var(--orange); font-style:normal; }
+  .section-sub{
+    text-align:center; color:var(--text-muted);
+    max-width:680px; margin:0 auto 56px;
+  }
+
+  /* ============== WHY GRID ============== */
+  .why-grid{
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap:22px;
+  }
+  .why-card{
+    background:var(--bg-card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:34px 28px 30px;
+    position:relative;
+    transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+  }
+  .why-card:hover{
+    transform:translateY(-4px);
+    border-color:var(--orange);
+    box-shadow: var(--shadow-lift);
+  }
+  .why-num{
+    font-family:'Press Start 2P', monospace;
+    color:var(--orange);
+    font-size:12px;
+    margin-bottom:18px;
+  }
+  .why-icon{
+    width:54px; height:54px; border-radius:10px;
+    background: linear-gradient(135deg, var(--orange), var(--orange-dark));
+    display:grid; place-items:center;
+    color:#fff; font-size:26px;
+    margin-bottom:18px;
+    box-shadow: 0 6px 18px var(--orange-glow);
+  }
+  .why-card h3{
+    margin: 0 0 10px; font-size:19px; font-weight:800; letter-spacing:-.02em
+  }
+  .why-card p{
+    color: var(--text-muted); margin:0; font-size:15px; line-height:1.65
+  }
+  @media (max-width:880px){ .why-grid{ grid-template-columns:1fr 1fr } }
+  @media (max-width:600px){ .why-grid{ grid-template-columns:1fr } }
+
+  /* ============== AUDIENCE ============== */
+  .audience{
+    display:grid;
+    grid-template-columns: 1.1fr .9fr;
+    gap:32px;
+    align-items:stretch;
+  }
+  .audience .panel{
+    background:var(--bg-card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:38px;
+  }
+  .audience h3{
+    margin:0 0 22px;
+    font-size:20px; font-weight:800;
+    letter-spacing:-.02em;
+    display:flex; align-items:center; gap:10px;
+  }
+  .pixel-check{
+    display:inline-block;
+    width:22px; height:22px;
+    background:
+      linear-gradient(var(--orange),var(--orange)) 0 8px/4px 4px no-repeat,
+      linear-gradient(var(--orange),var(--orange)) 4px 12px/4px 4px no-repeat,
+      linear-gradient(var(--orange),var(--orange)) 8px 14px/4px 4px no-repeat,
+      linear-gradient(var(--orange),var(--orange)) 12px 10px/4px 4px no-repeat,
+      linear-gradient(var(--orange),var(--orange)) 16px 6px/4px 4px no-repeat
+    ;
+  }
+  .audience ul{
+    list-style:none; padding:0; margin:0;
+    display:flex; flex-direction:column; gap:14px;
+  }
+  .audience li{
+    color:#dde2eb; padding-left:32px; position:relative; font-size:16px; line-height:1.55;
+  }
+  .audience li::before{
+    content:'';
+    position:absolute; left:0; top:8px;
+    width:14px; height:14px;
+    background:
+      linear-gradient(var(--orange),var(--orange)) 0 6px/3px 3px no-repeat,
+      linear-gradient(var(--orange),var(--orange)) 3px 9px/3px 3px no-repeat,
+      linear-gradient(var(--orange),var(--orange)) 6px 6px/3px 3px no-repeat,
+      linear-gradient(var(--orange),var(--orange)) 9px 3px/3px 3px no-repeat,
+      linear-gradient(var(--orange),var(--orange)) 12px 0/3px 3px no-repeat
+    ;
+  }
+  .audience li.no::before{
+    background:
+      linear-gradient(#9aa3af,#9aa3af) 0 0/4px 4px no-repeat,
+      linear-gradient(#9aa3af,#9aa3af) 5px 5px/4px 4px no-repeat,
+      linear-gradient(#9aa3af,#9aa3af) 10px 10px/4px 4px no-repeat,
+      linear-gradient(#9aa3af,#9aa3af) 10px 0/4px 4px no-repeat,
+      linear-gradient(#9aa3af,#9aa3af) 0 10px/4px 4px no-repeat
+    ;
+    opacity:.7;
+  }
+  .audience li.no{ color:#9aa3af; text-decoration: line-through; text-decoration-color: rgba(255,255,255,.15)}
+
+  .audience .panel.no{
+    background:var(--bg-darker);
+    border:1px dashed #4a4f57;
+  }
+  @media (max-width:880px){ .audience{ grid-template-columns:1fr } }
+
+  /* ============== CURRICULUM ============== */
+  .curri-cards{
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap:20px;
+    position:relative;
+    margin-bottom: 48px;
+  }
+  .curri-card{
+    background:var(--bg-card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:28px 24px 26px;
+    position:relative;
+    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+  }
+  .curri-card:hover{ transform:translateY(-3px); border-color:var(--orange); box-shadow:var(--shadow-card)}
+  .session-chip{
+    display:inline-block;
+    background:var(--orange);
+    color:#fff;
+    font-family:'Press Start 2P', monospace;
+    font-size:10px;
+    padding:8px 12px;
+    border-radius:6px;
+    margin-bottom:18px;
+    box-shadow: 4px 4px 0 var(--orange-dark);
+  }
+  .curri-card h4{
+    margin:0 0 14px; font-size:18px; font-weight:800; letter-spacing:-.02em;
+  }
+  .curri-card p{
+    margin:0; font-size:14px; color:var(--text-muted); line-height:1.7;
+  }
+  .curri-card .week{
+    position:absolute; top:18px; right:22px;
+    font-family:'Press Start 2P', monospace;
+    font-size:10px; color:#4a4f57; letter-spacing:.08em;
+  }
+  @media (max-width:980px){ .curri-cards{ grid-template-columns:1fr 1fr } }
+  @media (max-width:560px){ .curri-cards{ grid-template-columns:1fr } }
+
+  /* Curriculum table */
+  .curri-table{
+    background:var(--bg-card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    overflow:hidden;
+  }
+  .curri-table table{
+    width:100%; border-collapse: collapse;
+  }
+  .curri-table th, .curri-table td{
+    padding:18px 22px;
+    border-bottom:1px solid var(--line);
+    text-align:left;
+    font-size:15px;
+    vertical-align:top;
+  }
+  .curri-table thead th{
+    background:#1d2128;
+    color:var(--orange);
+    font-family:'Press Start 2P', monospace;
+    font-size:10px;
+    letter-spacing:.1em;
+    font-weight:normal;
+    text-transform:uppercase;
+  }
+  .curri-table tr:last-child td{ border-bottom:none }
+  .curri-table td:first-child{
+    color:var(--orange); font-weight:800;
+    width: 110px; white-space:nowrap;
+  }
+  .curri-table td:nth-child(2){ font-weight:700; color:#fff }
+  .curri-table td:nth-child(3){ color:var(--text-muted) }
+  .curri-table tbody tr:hover{ background:#1d2128 }
+
+  /* Goal box */
+  .goal-box{
+    margin-top:48px;
+    background:#1a1d23;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:36px 40px;
+    display:grid;
+    grid-template-columns: auto 1fr auto;
+    gap:30px;
+    align-items:center;
+    position:relative;
+    overflow:hidden;
+  }
+  .goal-label{
+    font-family:'Press Start 2P', monospace;
+    font-size:11px; color:var(--orange); letter-spacing:.2em;
+    margin-bottom:8px;
+  }
+  .goal-text{
+    font-size:18px; font-weight:700; letter-spacing:-.02em;
+    line-height:1.6;
+  }
+  .goal-text .hl{ color:var(--orange) }
+  .goal-bot{
+    width:80px; height:64px;
+    --p:6px;
+    background:
+      /* antenna */
+      linear-gradient(var(--orange),var(--orange)) calc(var(--p)*5) 0 / calc(var(--p)*1.5) calc(var(--p)*1.5) no-repeat,
+      /* head */
+      linear-gradient(var(--orange-dark),var(--orange-dark)) calc(var(--p)*2) calc(var(--p)*1.5) / calc(var(--p)*9) calc(var(--p)*6) no-repeat,
+      /* eye L */
+      linear-gradient(#fff,#fff) calc(var(--p)*3.2) calc(var(--p)*3.5) / calc(var(--p)*1.5) calc(var(--p)*1.5) no-repeat,
+      /* eye R */
+      linear-gradient(#fff,#fff) calc(var(--p)*8.2) calc(var(--p)*3.5) / calc(var(--p)*1.5) calc(var(--p)*1.5) no-repeat,
+      /* mouth */
+      linear-gradient(#1a1d23,#1a1d23) calc(var(--p)*5.5) calc(var(--p)*6.5) / calc(var(--p)*2) calc(var(--p)*1) no-repeat;
+  }
+  .goal-deco{
+    color:var(--orange); font-family:'Press Start 2P', monospace; font-size:18px;
+  }
+  @media (max-width:760px){
+    .goal-box{ grid-template-columns:1fr; text-align:center }
+    .goal-bot{ margin:0 auto }
+  }
+
+  /* ============== INSTRUCTOR ============== */
+  .instructor{
+    display:grid;
+    grid-template-columns: 280px 1fr;
+    gap:48px;
+    background:var(--bg-card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:48px;
+    align-items:center;
+  }
+  .ins-avatar{
+    width:240px; height:240px;
+    border-radius:50%;
+    background:
+      radial-gradient(circle at 30% 30%, var(--orange-soft), var(--orange-dark));
+    position:relative;
+    box-shadow: 0 16px 40px rgba(238,110,61,.3), inset 0 -10px 30px rgba(0,0,0,.2);
+    margin:0 auto;
+    overflow:hidden;
+  }
+  .ins-avatar::before{
+    content:'JB';
+    position:absolute; inset:0;
+    display:grid; place-items:center;
+    font-family:'Press Start 2P', monospace;
+    font-size:64px;
+    color:#fff;
+    text-shadow: 3px 3px 0 var(--orange-dark), 0 0 24px rgba(0,0,0,.4);
+  }
+  .ins-avatar::after{
+    content:'';
+    position:absolute; inset:0;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(255,255,255,.25), transparent 40%);
+  }
+  .ins-name{
+    font-size:30px; font-weight:800; letter-spacing:-.025em; margin:0 0 4px;
+  }
+  .ins-role{
+    color:var(--orange);
+    font-family:'Press Start 2P', monospace;
+    font-size:11px;
+    letter-spacing:.16em;
+    margin-bottom:18px;
+  }
+  .ins-bio{
+    color:var(--text-muted); font-size:16px; line-height:1.7; margin:0 0 22px;
+  }
+  .ins-creds{
+    list-style:none; padding:0; margin:0;
+    display:flex; flex-direction:column; gap:10px;
+  }
+  .ins-creds li{
+    padding-left:24px; position:relative; color:#dde2eb;
+  }
+  .ins-creds li::before{
+    content:''; position:absolute; left:0; top:9px;
+    width:10px; height:10px;
+    background:var(--orange);
+    box-shadow: 4px 4px 0 var(--orange-dark);
+  }
+  @media (max-width:780px){
+    .instructor{ grid-template-columns:1fr; padding:30px; text-align:center }
+    .ins-creds li{ text-align:left }
+  }
+
+  /* ============== PRICING ============== */
+  .price-wrap{
+    background:
+      radial-gradient(ellipse 80% 50% at 50% 0%, rgba(238,110,61,.18), transparent 70%),
+      linear-gradient(180deg, #1d2128, #14171c);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:60px 40px;
+    text-align:center;
+    position:relative;
+    overflow:hidden;
+  }
+  .price-ribbon{
+    display:inline-block;
+    background:var(--orange);
+    color:#fff;
+    font-family:'Press Start 2P', monospace;
+    font-size:10px;
+    padding:8px 14px;
+    border-radius:4px;
+    box-shadow: 4px 4px 0 var(--orange-dark);
+    margin-bottom:20px;
+    letter-spacing:.08em;
+  }
+  .price-title{
+    font-size:28px; font-weight:800; letter-spacing:-.025em; margin:0 0 8px;
+  }
+  .price-deck{
+    color:var(--text-muted); margin: 0 0 36px; font-size:15px;
+  }
+
+  .price-grid{
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap:14px;
+    max-width:760px; margin:0 auto 36px;
+    text-align:left;
+  }
+  .meta{
+    background:#1a1d23;
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:18px 20px;
+  }
+  .meta small{
+    color:var(--orange);
+    font-family:'Press Start 2P', monospace;
+    font-size:9px;
+    letter-spacing:.16em;
+    display:block; margin-bottom:6px;
+  }
+  .meta b{
+    color:#fff; font-size:16px; font-weight:700;
+  }
+  @media (max-width:680px){ .price-grid{ grid-template-columns:1fr } }
+
+  .price-amount{
+    display:flex; align-items:baseline; justify-content:center; gap:10px;
+    margin: 18px 0 6px;
+  }
+  .price-amount .num{
+    font-family:'Press Start 2P', monospace;
+    font-size:56px;
+    color:#fff;
+    letter-spacing:.02em;
+    text-shadow: 3px 3px 0 var(--orange-dark);
+  }
+  .price-amount .won{
+    font-size:22px; color:#cdd3dc; font-weight:700;
+  }
+  .price-strike{
+    color:var(--text-dim); text-decoration:line-through; margin-bottom:8px; font-size:15px;
+  }
+  .price-note{
+    color:var(--text-muted); font-size:14px; margin-bottom:34px;
+  }
+
+  .cta-btn{
+    display:inline-block;
+    background: linear-gradient(180deg, var(--orange-bright), var(--orange));
+    color:#fff;
+    font-size:17px; font-weight:800;
+    padding:18px 56px;
+    border-radius:8px;
+    letter-spacing:.02em;
+    box-shadow: 0 8px 0 var(--orange-dark), 0 16px 32px rgba(238,110,61,.4);
+    transition: transform .12s ease, box-shadow .12s ease;
+    border:none; cursor:pointer;
+  }
+  .cta-btn:hover{ transform:translateY(2px); box-shadow: 0 6px 0 var(--orange-dark), 0 10px 22px rgba(238,110,61,.45) }
+  .cta-btn:active{ transform:translateY(8px); box-shadow: 0 0 0 var(--orange-dark), 0 4px 12px rgba(238,110,61,.4)}
+
+  .price-foot{
+    margin-top:22px; color:var(--text-dim); font-size:13px;
+  }
+
+  /* ============== FOOTER ============== */
+  footer{
+    background: var(--bg-darker);
+    border-top:1px solid var(--line);
+    padding: 40px 24px;
+    color: var(--text-dim);
+    text-align:center;
+    font-size:13px;
+  }
+  footer .pixel-strip{
+    height:8px;
+    background-image: linear-gradient(to right, var(--orange) 50%, transparent 50%);
+    background-size: 16px 8px;
+    margin-bottom:24px;
+    opacity:.5;
+  }
+
+  /* Reveal animation */
+  .reveal{ opacity:0; transform: translateY(20px); transition: opacity .6s ease, transform .6s ease }
+  .reveal.in{ opacity:1; transform:translateY(0) }
+
+  /* Subtle scanline overlay for whole page */
+  body::before{
+    content:'';
+    position: fixed; inset:0;
+    pointer-events:none;
+    background-image: repeating-linear-gradient(0deg, rgba(255,255,255,.012) 0 1px, transparent 1px 3px);
+    z-index: 100;
+  }
+
+  /* ============== APPLY MODAL ============== */
+  .modal-backdrop{
+    position:fixed; inset:0;
+    background: rgba(8,10,14,.72);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display:none;
+    align-items:flex-start; justify-content:center;
+    z-index:200;
+    padding: 6vh 20px 40px;
+    overflow-y:auto;
+    animation: bg-in .2s ease both;
+  }
+  .modal-backdrop.open{ display:flex }
+  @keyframes bg-in{ from{ opacity:0 } to{ opacity:1 } }
+
+  .modal-card{
+    width:100%; max-width:480px;
+    background: linear-gradient(180deg, #1d2128, #161a20);
+    border:1px solid var(--line);
+    border-radius:14px;
+    box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.02) inset;
+    position:relative;
+    overflow:hidden;
+    animation: card-in .35s cubic-bezier(.2,.8,.2,1) both;
+  }
+  @keyframes card-in{
+    from{ opacity:0; transform: translateY(20px) scale(.97) }
+    to  { opacity:1; transform: translateY(0)    scale(1) }
+  }
+  .modal-card::before{
+    content:''; position:absolute; top:0; left:0; right:0; height:4px;
+    background: repeating-linear-gradient(90deg, var(--orange) 0 12px, var(--orange-dark) 12px 16px);
+  }
+
+  .modal-close{
+    position:absolute; top:14px; right:14px;
+    width:34px; height:34px;
+    background: transparent; color:#cdd3dc;
+    border:1px solid var(--line); border-radius:6px;
+    cursor:pointer; font-size:16px;
+    display:grid; place-items:center;
+    transition: border-color .15s, color .15s;
+  }
+  .modal-close:hover{ color:var(--orange); border-color:var(--orange) }
+
+  .modal-step{ display:none; padding: 36px 32px 30px }
+  .modal-step.active{ display:block }
+
+  .step-chip{
+    display:inline-block;
+    background: var(--orange-bg);
+    color: var(--orange);
+    font-family:'Press Start 2P', monospace;
+    font-size:9px;
+    letter-spacing:.16em;
+    padding:6px 10px;
+    border-radius:4px;
+    margin-bottom:14px;
+  }
+  .modal-title{
+    font-size:22px; font-weight:800; letter-spacing:-.025em;
+    margin:0 0 6px; color:#fff;
+  }
+  .modal-sub{
+    color:var(--text-muted); font-size:14px; margin:0 0 24px;
+  }
+  .modal-divider{
+    height:1px; background:var(--line); margin:18px 0 22px;
+    background-image: linear-gradient(to right, var(--line) 50%, transparent 50%);
+    background-size: 8px 1px;
+  }
+
+  /* Form fields */
+  .field{ margin-bottom:16px }
+  .field label{
+    display:block;
+    color:#cdd3dc; font-size:13px; font-weight:600;
+    margin-bottom:8px; letter-spacing:-.01em;
+  }
+  .field label .req{ color: var(--orange); margin-left:4px }
+  .field input{
+    width:100%;
+    background:#0f1217;
+    color:#fff;
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:13px 14px;
+    font-size:15px;
+    font-family:inherit;
+    transition: border-color .15s, box-shadow .15s;
+    outline:none;
+  }
+  .field input::placeholder{ color:#5b626c }
+  .field input:focus{
+    border-color: var(--orange);
+    box-shadow: 0 0 0 3px rgba(238,110,61,.18);
+  }
+  .field.error input{ border-color:#e64539; box-shadow: 0 0 0 3px rgba(230,69,57,.18) }
+  .field .err{
+    color:#ff7e72; font-size:12px; margin-top:6px; display:none;
+  }
+  .field.error .err{ display:block }
+
+  .field-row{
+    display:flex; align-items:center; gap:10px;
+    background:#0f1217;
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:12px 14px;
+    cursor:pointer;
+    user-select:none;
+    transition: border-color .15s;
+  }
+  .field-row:hover{ border-color: #5b626c }
+  .field-row input[type=checkbox]{
+    appearance:none; -webkit-appearance:none;
+    width:18px; height:18px;
+    border:1px solid var(--line);
+    border-radius:4px; background:#161a20;
+    margin:0; cursor:pointer;
+    display:grid; place-items:center;
+    transition: background .15s, border-color .15s;
+  }
+  .field-row input[type=checkbox]:checked{
+    background: var(--orange); border-color: var(--orange);
+  }
+  .field-row input[type=checkbox]:checked::after{
+    content:'✓'; color:#fff; font-size:12px; font-weight:900; line-height:1;
+  }
+  .field-row span{ color:#cdd3dc; font-size:13px }
+
+  /* Confirmation summary */
+  .summary{
+    background:#0f1217;
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding: 18px 20px;
+    margin-bottom:6px;
+  }
+  .summary + .summary{ margin-top:10px }
+  .summary-title{
+    color:var(--orange);
+    font-family:'Press Start 2P', monospace;
+    font-size:9px; letter-spacing:.18em;
+    margin-bottom:10px;
+  }
+  .summary dl{
+    margin:0; display:grid; grid-template-columns: 80px 1fr; gap:8px 14px;
+  }
+  .summary dt{ color:#9aa3af; font-size:13px }
+  .summary dd{ margin:0; color:#fff; font-size:14px; font-weight:600 }
+
+  /* Buttons */
+  .modal-actions{
+    display:flex; gap:10px; margin-top:24px;
+  }
+  .btn{
+    flex:1; padding:14px 20px;
+    font-size:15px; font-weight:800;
+    border-radius:8px; cursor:pointer; border:none;
+    font-family:inherit;
+    transition: transform .12s, box-shadow .12s, background .15s;
+  }
+  .btn-primary{
+    background: linear-gradient(180deg, var(--orange-bright), var(--orange));
+    color:#fff;
+    box-shadow: 0 5px 0 var(--orange-dark);
+  }
+  .btn-primary:hover{ transform: translateY(1px); box-shadow: 0 4px 0 var(--orange-dark) }
+  .btn-primary:active{ transform: translateY(5px); box-shadow: 0 0 0 var(--orange-dark) }
+  .btn-primary[disabled]{
+    opacity:.6; cursor:not-allowed; transform:none;
+    box-shadow: 0 5px 0 var(--orange-dark);
+  }
+  .btn-ghost{
+    background: transparent; color:#cdd3dc;
+    border:1px solid var(--line);
+  }
+  .btn-ghost:hover{ border-color: var(--orange); color: var(--orange) }
+
+  /* Success step */
+  .success-icon{
+    width:72px; height:72px; border-radius:50%;
+    background: linear-gradient(135deg, var(--orange), var(--orange-dark));
+    display:grid; place-items:center;
+    color:#fff; font-size:34px; font-weight:900;
+    margin: 4px auto 22px;
+    box-shadow: 0 10px 28px rgba(238,110,61,.45);
+    animation: pop .4s cubic-bezier(.2,.8,.2,1.4) both;
+  }
+  @keyframes pop{
+    0%{ transform: scale(.4); opacity:0 }
+    60%{ transform: scale(1.1); opacity:1 }
+    100%{ transform: scale(1) }
+  }
+  .step-success{ text-align:center }
+  .step-success .modal-title{ font-size:24px }
+
+  /* Loading spinner */
+  .spin{
+    display:inline-block;
+    width:14px; height:14px;
+    border:2px solid rgba(255,255,255,.35);
+    border-top-color:#fff;
+    border-radius:50%;
+    animation: spin 1s linear infinite;
+    vertical-align: -2px;
+    margin-right:8px;
+  }
+  @keyframes spin{ to{ transform: rotate(360deg) } }
+
+  /* Demo-mode banner */
+  .demo-note{
+    display:none;
+    background: #3a261e;
+    border:1px solid var(--orange-dark);
+    color:#f5c8b3;
+    padding: 10px 14px;
+    border-radius:8px;
+    font-size:12px;
+    margin-bottom:18px;
+    line-height:1.5;
+  }
+  .demo-note.show{ display:block }
+  .demo-note code{
+    background:#1a1d23; padding:1px 6px; border-radius:4px;
+    font-size:11px; color:var(--orange-bright);
+  }
+</style>
+</head>
+<body>
+
+<!-- ============== NAV ============== -->
+<nav class="top">
+  <div class="inner">
+    <a class="logo" href="#">
+      <span class="dot"></span>
+      <b>Fast</b>&nbsp;<b>campus</b>&nbsp;<span>business</span>
+    </a>
+    <div class="nav-links">
+      <a href="#why">강의 소개</a>
+      <a href="#audience">추천 대상</a>
+      <a href="#curriculum">커리큘럼</a>
+      <a href="#instructor">강사 소개</a>
+      <a href="#price">신청하기</a>
+    </div>
+    <a href="#" class="nav-cta" data-open-apply>수강 신청</a>
+  </div>
+</nav>
+
+<!-- ============== HERO ============== -->
+<header class="hero">
+  <div class="cloud c1"></div>
+  <div class="cloud c2"></div>
+  <div class="moon"></div>
+
+  <div class="ast a1">✱</div>
+  <div class="ast a2">✱</div>
+  <div class="ast a3">✱</div>
+  <div class="ast a4">✱</div>
+  <div class="ast a5">✱</div>
+  <div class="ast a6">✱</div>
+
+  <p class="hero-eyebrow">매주 토요일 3시간, 라이브 클래스로 완성하는</p>
+
+  <h1 class="pixel-title" aria-label="CLAUDE CODE">CLAUDE CODE</h1>
+  <div class="pixel-reflection" aria-hidden="true">CLAUDE CODE</div>
+
+  <div class="mascot" aria-hidden="true"></div>
+  <div class="pixel-ground" aria-hidden="true"></div>
+  <div class="pixel-dashed" aria-hidden="true"></div>
+
+  <div class="container">
+    <div class="hero-tags" style="margin-top:80px">
+      <span class="tag">LIVE</span>
+      <span class="tag dark">#클로드코드</span>
+      <span class="tag dark">#업무자동화</span>
+      <span class="tag dark">#AI-Agent</span>
+      <span class="tag dark">#바이브코딩</span>
+      <span class="tag dark">#직장인필수</span>
+    </div>
+
+    <h2 class="hero-title">클로드 코드 완전 정복 · 8주 라이브 클래스</h2>
+    <p class="hero-sub">코드 한 줄 몰라도 괜찮습니다. 클로드 코드로 반복 업무를 자동화하고, 적게 일하고 많이 버는 직장인의 일하는 방식을 익히세요.</p>
+
+    <div class="promo">
+      <div class="promo-left">
+        <small>선착순 50명에게만 제공되는 얼리버드 혜택을 놓치지 마세요!</small>
+        <strong>(~6/15) 클로드 코드 완전 정복 1기 오픈 기념 🔥 30% 할인</strong>
+      </div>
+      <div class="promo-right">
+        <span class="pill" id="d">02</span><span class="unit">일</span>
+        <span class="pill" id="h">12</span><span class="unit">시</span>
+        <span class="pill" id="m">40</span><span class="unit">분</span>
+        <span class="pill" id="s">05</span><span class="unit">초</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============== WHY ============== -->
+<section class="block" id="why">
+  <div class="container">
+    <div class="section-eyebrow reveal">★ WHY THIS CLASS</div>
+    <h2 class="section-title reveal">이 강의를 들어야 하는 <em>이유</em></h2>
+    <p class="section-sub reveal">강사의 예제만 따라가다 끝나는 강의가 아닙니다. 8주가 끝났을 때, 당신은 <strong>업무 자동화 시스템 하나</strong>를 손에 들고 있게 됩니다.</p>
+
+    <div class="why-grid">
+      <div class="why-card reveal">
+        <div class="why-num">01</div>
+        <div class="why-icon">⚡</div>
+        <h3>이론 10%, 실습 90%</h3>
+        <p>매주 본인의 업무를 가져오세요. 그 업무를 자동화하는 코드와 에이전트를 함께 만들고, 토요일 안에 결과물을 가져갑니다.</p>
+      </div>
+      <div class="why-card reveal">
+        <div class="why-num">02</div>
+        <div class="why-icon">🤖</div>
+        <h3>비개발자 기준의 설계</h3>
+        <p>Python·터미널·Git을 한 번도 써본 적 없어도 따라올 수 있도록, 모든 명령어와 환경설정을 0부터 같이 설치합니다.</p>
+      </div>
+      <div class="why-card reveal">
+        <div class="why-num">03</div>
+        <div class="why-icon">⏱</div>
+        <h3>시간 = 돈, 회수 가능한 8주</h3>
+        <p>주 5시간씩만 자동화해도 월 20시간. 시급 환산 시 강의료는 첫 달에 회수됩니다. 자동화는 한 번 만들면 평생 일합니다.</p>
+      </div>
+      <div class="why-card reveal">
+        <div class="why-num">04</div>
+        <div class="why-icon">🎯</div>
+        <h3>토요일 오후 2시 고정</h3>
+        <p>주말 한 번이면 충분합니다. 평일 업무에 지장 없이, 일주일에 한 번 본인에게 투자하는 3시간.</p>
+      </div>
+      <div class="why-card reveal">
+        <div class="why-num">05</div>
+        <div class="why-icon">💬</div>
+        <h3>1:1 코드 리뷰 채널</h3>
+        <p>강의 외 시간에도 디스코드 전용 채널에서 막힌 부분을 질문하세요. 강사가 24시간 내에 답변합니다.</p>
+      </div>
+      <div class="why-card reveal">
+        <div class="why-num">06</div>
+        <div class="why-icon">📦</div>
+        <h3>실전 템플릿 30+ 제공</h3>
+        <p>이메일 자동 분류, 보고서 생성, 데이터 정리, 회의록 요약까지 — 바로 본인 업무에 붙일 수 있는 템플릿을 모두 드립니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== AUDIENCE ============== -->
+<section class="block alt" id="audience">
+  <div class="container">
+    <div class="section-eyebrow reveal">★ FOR YOU</div>
+    <h2 class="section-title reveal">이런 분에게 <em>추천합니다</em></h2>
+    <p class="section-sub reveal">한 가지라도 해당된다면, 이 강의는 당신을 위한 강의입니다.</p>
+
+    <div class="audience">
+      <div class="panel reveal">
+        <h3><span class="pixel-check"></span>이런 분에게 추천해요</h3>
+        <ul>
+          <li>매일 반복되는 엑셀·이메일·보고서 작업에 지친 직장인</li>
+          <li>AI는 매일 쓰지만 결과물이 산발적이라 답답한 실무자</li>
+          <li>퇴근 후 사이드 프로젝트로 수익화하고 싶은 분</li>
+          <li>같은 시간에 더 많이 해낼 수 있는 방법을 찾는 팀장·리더</li>
+          <li>코딩 한 번 배워보려다 매번 좌절했던 비개발자</li>
+          <li>AI 시대에 도태되지 않을 무기 하나가 필요한 분</li>
+        </ul>
+      </div>
+      <div class="panel no reveal">
+        <h3 style="color:#cdd3dc">이런 분은 다시 한번 고려해주세요</h3>
+        <ul>
+          <li class="no">이론 위주의 강의를 선호하는 분</li>
+          <li class="no">실습 과제를 수행할 시간이 전혀 없는 분</li>
+          <li class="no">바로 쓸 수 있는 정답 코드만 원하시는 분</li>
+          <li class="no">이미 클로드 코드를 능숙하게 사용 중인 분</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== CURRICULUM ============== -->
+<section class="block" id="curriculum">
+  <div class="container">
+    <div class="section-eyebrow reveal">★ CURRICULUM</div>
+    <h2 class="section-title reveal">8주, 4단계 <em>커리큘럼</em></h2>
+    <p class="section-sub reveal">강사의 예제만 쫓아가다 끝나는 강의가 아닙니다. 4단계에 걸쳐 본인만의 자동화 시스템을 손으로 만듭니다.</p>
+
+    <div class="curri-cards">
+      <div class="curri-card reveal">
+        <div class="week">WEEK 1-2</div>
+        <span class="session-chip">SESSION 01</span>
+        <h4>클로드 코드와 친해지기</h4>
+        <p>설치, 터미널, 폴더 구조, MCP, Skill 파일까지 — 클로드 코드를 다루기 위한 모든 환경을 0에서부터 함께 세팅합니다.</p>
+      </div>
+      <div class="curri-card reveal">
+        <div class="week">WEEK 3-4</div>
+        <span class="session-chip">SESSION 02</span>
+        <h4>클로드 코드에게 일 시키기</h4>
+        <p>프롬프트 설계, 컨텍스트 관리, 에이전트 호출. 본인 업무 한 가지를 가져와 직접 자동화 코드를 만들어봅니다.</p>
+      </div>
+      <div class="curri-card reveal">
+        <div class="week">WEEK 5-6</div>
+        <span class="session-chip">SESSION 03</span>
+        <h4>업무 자동화 파이프라인 구축</h4>
+        <p>이메일·시트·노션·슬랙을 연결하는 파이프라인. 한 번 만들면 매일 자동으로 돌아가는 시스템을 만듭니다.</p>
+      </div>
+      <div class="curri-card reveal">
+        <div class="week">WEEK 7-8</div>
+        <span class="session-chip">SESSION 04</span>
+        <h4>나만의 서비스 페이지 제작·배포</h4>
+        <p>자동화 결과물을 외부에 공유 가능한 페이지로 배포. 사이드 프로젝트와 수익화로 이어지는 출발점을 만듭니다.</p>
+      </div>
+    </div>
+
+    <div class="curri-table reveal">
+      <table>
+        <thead>
+          <tr>
+            <th>WEEK</th><th>주제</th><th>실습 결과물</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>WEEK 1</td><td>설치·환경설정 / 첫 명령어</td><td>로컬에서 클로드 코드 첫 실행, 사용자 폴더 세팅</td></tr>
+          <tr><td>WEEK 2</td><td>MCP·Skill·Slash Command</td><td>나만의 슬래시 커맨드 1개 작성</td></tr>
+          <tr><td>WEEK 3</td><td>프롬프트 설계·컨텍스트 관리</td><td>본인 업무 1건 → 자동화 프롬프트 변환</td></tr>
+          <tr><td>WEEK 4</td><td>에이전트·서브 에이전트 활용</td><td>3개 이상의 작업을 위임하는 멀티 에이전트 구축</td></tr>
+          <tr><td>WEEK 5</td><td>이메일·시트 연동 자동화</td><td>받은편지함 자동 분류·요약 봇</td></tr>
+          <tr><td>WEEK 6</td><td>노션·슬랙·캘린더 연동</td><td>일일 업무 리포트 자동 생성·전송</td></tr>
+          <tr><td>WEEK 7</td><td>나만의 서비스 페이지 만들기</td><td>1페이지 랜딩 사이트 제작·배포</td></tr>
+          <tr><td>WEEK 8</td><td>운영·디버깅·수익화 전략</td><td>최종 프로젝트 발표·피드백</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="goal-box reveal">
+      <div class="goal-bot" aria-hidden="true"></div>
+      <div>
+        <div class="goal-label">★ GOAL</div>
+        <p class="goal-text" style="margin:0">클로드 코드의 진입 장벽을 넘고,<br/><span class="hl">실제로 업무에서 시간을 벌어주는 자동화</span>를 직접 완성하는 8주.</p>
+      </div>
+      <div class="goal-deco">✱<br/>&nbsp;✱</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== INSTRUCTOR ============== -->
+<section class="block alt" id="instructor">
+  <div class="container">
+    <div class="section-eyebrow reveal">★ INSTRUCTOR</div>
+    <h2 class="section-title reveal">강사 <em>소개</em></h2>
+    <p class="section-sub reveal">코드를 가르치는 사람이 아니라, 일하는 방식을 가르치는 사람.</p>
+
+    <div class="instructor reveal">
+      <div class="ins-avatar" aria-hidden="true"></div>
+      <div>
+        <h3 class="ins-name">정 백 (Jung Baek)</h3>
+        <div class="ins-role">▸ CLAUDE CODE EVANGELIST</div>
+        <p class="ins-bio">
+          10년 차 비개발자 출신 자동화 컨설턴트. "코드를 모르는 사람이 코드로 시간을 버는 법"을 주제로 활동 중이며,
+          국내 대기업·스타트업 50곳 이상에 클로드 코드 기반 업무 자동화 워크플로우를 설계·도입했습니다.
+          하루 5시간씩 반복하던 업무를 30분 안에 끝내는 방법을, 누구나 따라할 수 있는 방식으로 풀어냅니다.
+        </p>
+        <ul class="ins-creds">
+          <li>前 글로벌 컨설팅 펌 · 디지털 전환 리드</li>
+          <li>패스트캠퍼스 누적 수강생 3,000명 + (만족도 4.9 / 5.0)</li>
+          <li>저서 「클로드 코드로 적게 일하기」 (가제, 2026)</li>
+          <li>YouTube · 'JB의 자동화 노트' 운영 (구독자 8.7만)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== PRICE ============== -->
+<section class="block" id="price">
+  <div class="container">
+    <div class="price-wrap reveal">
+      <span class="price-ribbon">EARLY BIRD · 1기 한정</span>
+      <h2 class="price-title">클로드 코드 완전 정복 · 1기 모집</h2>
+      <p class="price-deck">매주 토요일, 3시간이면 충분합니다. 8주 뒤, 본인의 자동화 시스템을 손에 들고 나가세요.</p>
+
+      <div class="price-grid">
+        <div class="meta">
+          <small>★ SCHEDULE</small>
+          <b>매주 토요일 14:00 – 17:00</b>
+        </div>
+        <div class="meta">
+          <small>★ DURATION</small>
+          <b>총 8주 · 24시간 라이브</b>
+        </div>
+        <div class="meta">
+          <small>★ FORMAT</small>
+          <b>온라인 라이브 + 다시보기</b>
+        </div>
+      </div>
+
+      <div class="price-strike">정가 ₩141,000</div>
+      <div class="price-amount">
+        <span class="num">99,000</span>
+        <span class="won">원</span>
+      </div>
+      <div class="price-note">얼리버드 30% 할인 적용가 · 8주 분할 시 주 12,375원</div>
+
+      <button class="cta-btn" data-open-apply>▶ 지금 1기 신청하기</button>
+
+      <p class="price-foot" id="apply">개강일 1주 전까지 100% 환불 · 카카오톡 채널로 1:1 상담 가능</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============== APPLY MODAL ============== -->
+<div class="modal-backdrop" id="applyModal" role="dialog" aria-modal="true" aria-labelledby="applyModalTitle">
+  <div class="modal-card">
+    <button class="modal-close" id="applyClose" aria-label="닫기">✕</button>
+
+    <!-- STEP 1: FORM -->
+    <div class="modal-step active" data-step="form">
+      <span class="step-chip">★ STEP 1 / 2</span>
+      <h3 class="modal-title" id="applyModalTitle">수강 신청</h3>
+      <p class="modal-sub">클로드 코드 완전 정복 · 1기 · ₩99,000</p>
+
+      <div class="demo-note" id="demoNote">
+        ⚠ 데모 모드입니다. Apps Script URL을 <code>APPLY_ENDPOINT</code>에 설정하면 실제 시트로 전송됩니다.
+      </div>
+
+      <form id="applyForm" novalidate>
+        <div class="field">
+          <label for="f-name">이름<span class="req">*</span></label>
+          <input type="text" id="f-name" name="name" placeholder="홍길동" autocomplete="name" />
+          <div class="err">이름을 입력해 주세요.</div>
+        </div>
+        <div class="field">
+          <label for="f-email">이메일<span class="req">*</span></label>
+          <input type="email" id="f-email" name="email" placeholder="you@example.com" autocomplete="email" />
+          <div class="err">올바른 이메일 형식이 아닙니다.</div>
+        </div>
+        <div class="field">
+          <label for="f-phone">연락처</label>
+          <input type="tel" id="f-phone" name="phone" placeholder="010-0000-0000 (선택)" autocomplete="tel" />
+          <div class="err">올바른 연락처 형식이 아닙니다.</div>
+        </div>
+        <label class="field-row" for="f-consent">
+          <input type="checkbox" id="f-consent" name="consent" />
+          <span>강의 안내 및 마케팅 정보 수신에 동의합니다 (선택)</span>
+        </label>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-go="close">닫기</button>
+          <button type="submit" class="btn btn-primary">다음 →</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- STEP 2: CONFIRM -->
+    <div class="modal-step" data-step="confirm">
+      <span class="step-chip">★ STEP 2 / 2</span>
+      <h3 class="modal-title">신청 내역을 확인해 주세요</h3>
+      <p class="modal-sub">아래 정보로 신청을 진행합니다.</p>
+
+      <div class="summary">
+        <div class="summary-title">★ COURSE</div>
+        <dl>
+          <dt>강의명</dt><dd>클로드 코드 완전 정복</dd>
+          <dt>일정</dt><dd>매주 토요일 14:00 (8주)</dd>
+          <dt>금액</dt><dd>99,000원 (얼리버드)</dd>
+        </dl>
+      </div>
+      <div class="summary">
+        <div class="summary-title">★ APPLICANT</div>
+        <dl>
+          <dt>이름</dt><dd id="cf-name">—</dd>
+          <dt>이메일</dt><dd id="cf-email">—</dd>
+          <dt>연락처</dt><dd id="cf-phone">—</dd>
+        </dl>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-go="form">← 뒤로</button>
+        <button type="button" class="btn btn-primary" id="applySubmit">신청 완료</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: SUCCESS -->
+    <div class="modal-step step-success" data-step="success">
+      <div class="success-icon">✓</div>
+      <h3 class="modal-title">신청이 완료되었습니다!</h3>
+      <p class="modal-sub">1-2일 내 안내 메일을 보내드릴게요.</p>
+
+      <div class="summary" style="text-align:left">
+        <div class="summary-title">★ RECEIPT</div>
+        <dl>
+          <dt>신청번호</dt><dd id="ok-id">—</dd>
+          <dt>신청일시</dt><dd id="ok-at">—</dd>
+        </dl>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" data-go="close">닫기</button>
+      </div>
+    </div>
+
+    <!-- STEP ERROR -->
+    <div class="modal-step step-success" data-step="error">
+      <div class="success-icon" style="background:linear-gradient(135deg,#e64539,#9b2d24)">!</div>
+      <h3 class="modal-title">전송에 실패했습니다</h3>
+      <p class="modal-sub" id="errMsg">네트워크 상태를 확인하고 다시 시도해 주세요.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-go="close">닫기</button>
+        <button type="button" class="btn btn-primary" data-go="confirm">다시 시도</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="pixel-strip"></div>
+  © 2026 Claude Code Mastery · 정백 · 모든 권리 보유
+</footer>
+
+<script>
+  // Countdown
+  (function(){
+    const target = new Date();
+    target.setDate(target.getDate() + 2);
+    target.setHours(target.getHours() + 12);
+    target.setMinutes(target.getMinutes() + 40);
+
+    function pad(n){ return String(n).padStart(2,'0') }
+    function tick(){
+      const now = new Date();
+      let diff = Math.max(0, target - now);
+      const d = Math.floor(diff / 86400000); diff -= d*86400000;
+      const h = Math.floor(diff / 3600000);  diff -= h*3600000;
+      const m = Math.floor(diff / 60000);    diff -= m*60000;
+      const s = Math.floor(diff / 1000);
+      document.getElementById('d').textContent = pad(d);
+      document.getElementById('h').textContent = pad(h);
+      document.getElementById('m').textContent = pad(m);
+      document.getElementById('s').textContent = pad(s);
+    }
+    tick(); setInterval(tick, 1000);
+  })();
+
+  // Reveal on scroll
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  },{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  // Stagger reveal children of why-grid & curri-cards
+  function stagger(sel){
+    document.querySelectorAll(sel).forEach((parent)=>{
+      parent.querySelectorAll('.reveal').forEach((el,i)=>{
+        el.style.transitionDelay = (i*70)+'ms';
+      });
+    });
+  }
+  stagger('.why-grid');
+  stagger('.curri-cards');
+
+  // ============== APPLY MODAL ==============
+  // 👇 Google Apps Script 배포 URL을 여기에 붙여넣으세요.
+  //    비워두면 데모 모드로 동작합니다(시트 저장 없음, 콘솔에만 로그).
+  const APPLY_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxjuX6QU9-ttgtAp4aEl9_gRrvhu9rt8xKhLM8mQo1iRdqnxJOM25gDdB8jH4yDPcOCEw/exec';
+
+  const COURSE_NAME = '클로드 코드 완전 정복';
+  const $ = (sel, root=document) => root.querySelector(sel);
+  const modal = $('#applyModal');
+  const formEl = $('#applyForm');
+  const submitBtn = $('#applySubmit');
+
+  function openModal(){
+    goStep('form');
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    if (!APPLY_ENDPOINT) $('#demoNote').classList.add('show');
+    setTimeout(()=> $('#f-name').focus(), 60);
+  }
+  function closeModal(){
+    modal.classList.remove('open');
+    document.body.style.overflow = '';
+    formEl.reset();
+    formEl.querySelectorAll('.field').forEach(f=>f.classList.remove('error'));
+  }
+  function goStep(name){
+    modal.querySelectorAll('.modal-step').forEach(el=>{
+      el.classList.toggle('active', el.dataset.step === name);
+    });
+  }
+
+  // Open triggers
+  document.querySelectorAll('[data-open-apply]').forEach(el=>{
+    el.addEventListener('click', (e)=>{ e.preventDefault(); openModal(); });
+  });
+
+  // Close triggers
+  $('#applyClose').addEventListener('click', closeModal);
+  modal.addEventListener('click', (e)=>{ if (e.target === modal) closeModal(); });
+  document.addEventListener('keydown', (e)=>{
+    if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+  });
+  modal.querySelectorAll('[data-go]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const target = btn.dataset.go;
+      if (target === 'close') closeModal();
+      else goStep(target);
+    });
+  });
+
+  // Validation
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const PHONE_RE = /^[0-9\-+\s()]{8,}$/;
+  function validate(){
+    const fields = {
+      name:  $('#f-name'),
+      email: $('#f-email'),
+      phone: $('#f-phone'),
+    };
+    let ok = true;
+    function mark(input, bad){
+      input.closest('.field').classList.toggle('error', bad);
+      if (bad) ok = false;
+    }
+    mark(fields.name,  fields.name.value.trim().length < 2);
+    mark(fields.email, !EMAIL_RE.test(fields.email.value.trim()));
+    mark(fields.phone, fields.phone.value.trim() !== '' && !PHONE_RE.test(fields.phone.value.trim()));
+    return ok;
+  }
+
+  // Step 1 → Step 2
+  formEl.addEventListener('submit', (e)=>{
+    e.preventDefault();
+    if (!validate()) return;
+    $('#cf-name').textContent  = $('#f-name').value.trim();
+    $('#cf-email').textContent = $('#f-email').value.trim();
+    $('#cf-phone').textContent = $('#f-phone').value.trim() || '—';
+    goStep('confirm');
+  });
+
+  // Step 2 → Submit
+  submitBtn.addEventListener('click', async ()=>{
+    const payload = {
+      course:  COURSE_NAME,
+      name:    $('#f-name').value.trim(),
+      email:   $('#f-email').value.trim(),
+      phone:   $('#f-phone').value.trim(),
+      consent: $('#f-consent').checked,
+      submittedAt: new Date().toISOString(),
+      userAgent: navigator.userAgent,
+    };
+
+    submitBtn.disabled = true;
+    const originalLabel = submitBtn.textContent;
+    submitBtn.innerHTML = '<span class="spin"></span>전송 중...';
+
+    try {
+      const result = await submitApplication(payload);
+      $('#ok-id').textContent = result.id || ('JB-' + Date.now().toString(36).toUpperCase());
+      $('#ok-at').textContent = new Date().toLocaleString('ko-KR', { hour12:false });
+      goStep('success');
+    } catch (err) {
+      $('#errMsg').textContent = '오류: ' + (err.message || err) + ' — 다시 시도해 주세요.';
+      goStep('error');
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = originalLabel;
+    }
+  });
+
+  async function submitApplication(data){
+    // Demo mode: no endpoint configured
+    if (!APPLY_ENDPOINT) {
+      console.info('[데모 모드] 신청 데이터:', data);
+      await new Promise(r => setTimeout(r, 700));
+      return { ok:true, id:'JB-DEMO-' + Math.floor(Math.random()*9000+1000) };
+    }
+    // text/plain → CORS preflight 없이 단순 요청으로 전송
+    const res = await fetch(APPLY_ENDPOINT, {
+      method:'POST',
+      mode:'cors',
+      redirect:'follow',
+      headers:{ 'Content-Type':'text/plain;charset=utf-8' },
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || '서버 오류');
+    return json;
+  }
+</script>
+
+</body>
+</html>
